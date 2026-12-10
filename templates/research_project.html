@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import blocks, project_tile %}
+{% block title %}{{ rp.title }} · {{ site.name }}{% endblock %}
+{% block description %}{{ rp.summary or site.description }}{% endblock %}
+{% block content %}
+<article class="detail detail-wide">
+  <p class="back"><a href="/research/">All research projects</a></p>
+  <h1>{{ rp.title }}</h1>
+  {% if rp.full_title %}<p class="rp-full">{{ rp.full_title }}</p>{% endif %}
+  {% if rp.summary %}<p class="lede">{{ rp.summary | md_inline | safe }}</p>{% endif %}
+
+  <dl class="facts">
+    {% if rp.role %}<dt>My role</dt><dd>{{ rp.role }}</dd>{% endif %}
+    {% if rp.period %}<dt>Period</dt><dd>{{ rp.period }}{% if rp.status %} · {{ rp.status }}{% endif %}</dd>{% endif %}
+    {% if rp.institutions %}<dt>Institutions</dt><dd>{% for i in rp.institutions %}<span class="fact-line">{% if i.url %}<a href="{{ i.url }}">{{ i.name }}</a>{% else %}{{ i.name }}{% endif %}{% if i.role %} <span class="meta">{{ i.role }}</span>{% endif %}</span>{% endfor %}</dd>{% endif %}
+    {% if rp.people %}<dt>Team</dt><dd>{% for p in rp.people %}<span class="fact-line">{{ p.name | authors | safe }}{% if p.role %} <span class="meta">{{ p.role }}</span>{% endif %}</span>{% endfor %}</dd>{% endif %}
+    {% if rp.funding %}<dt>Funding</dt><dd>{{ rp.funding }}</dd>{% endif %}
+    {% if rp.parent %}<dt>Part of</dt><dd><a href="{{ rp.parent.url }}">{{ rp.parent.title }}</a>{% if rp.parent.full_title %} <span class="meta">{{ rp.parent.full_title }}</span>{% endif %}</dd>{% endif %}
+    {% if rp.children %}<dt>Includes</dt><dd>{% for c in rp.children %}<span class="fact-line"><a href="{{ c.url }}">{{ c.title }}</a> <span class="meta">{{ c.full_title }}</span></span>{% endfor %}</dd>{% endif %}
+    {% if rp.website %}<dt>Website</dt><dd><a class="ext" href="{{ rp.website }}">{{ rp.website_label or "Official project page" }}</a></dd>{% endif %}
+  </dl>
+
+  <div class="detail-body">
+    {{ blocks(rp.blocks) }}
+    {% if rp.body %}<div class="block prose">{{ rp.body | md | safe }}</div>{% endif %}
+  </div>
+
+  {% if rp.studies %}
+  <section class="section-plain">
+    <h2>My studies in {{ rp.title }}</h2>
+    <div class="project-grid">{% for p in rp.studies %}{{ project_tile(p) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

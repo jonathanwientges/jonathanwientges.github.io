@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Measures · {{ site.name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <h1 class="page-title">Measures</h1>
+  <div>
+    <div class="prose measures-intro">{{ (site.measures_page_intro or "Some questions can't be answered with existing measures, so we build our own. Here is an overview; each measure has its own page with details, materials and how to use it.") | md | safe }}</div>
+    <ul class="measure-tiles">
+      {% for i in measures %}
+      <li><a class="measure-tile" href="{{ i.url }}">
+        <span class="mt-title">{{ i.title }}</span>
+        {% if i.tagline %}<span class="mt-what">{{ i.tagline }}</span>{% endif %}
+        {% if i.versions %}<span class="mt-versions">{{ i.versions }}</span>{% endif %}
+      </a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

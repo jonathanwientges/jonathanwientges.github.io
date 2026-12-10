@@ -1,0 +1,103 @@
+{% macro project_row(p) -%}
+<article class="project" data-tags="{{ p.tags | map(attribute='slug') | join(' ') }}">
+  <a class="project-thumb" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+    {% if p.thumbnail %}<img src="{{ p.thumbnail }}" alt="" loading="lazy">{% endif %}
+  </a>
+  <div>
+    <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
+    {% if p.summary %}<p class="summary">{{ p.summary | md_inline | safe }}</p>{% endif %}
+    <p class="meta">{% if p.status %}{{ p.status }}{% endif %}{% if p.status and p.tags %} — {% endif %}{{ p.tags | map(attribute='name') | join(', ') }}</p>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro project_tile(p) -%}
+<a class="tile" href="{{ p.url }}" data-tags="{{ p.tags | map(attribute='slug') | join(' ') }}">
+  <span class="tile-img">{% if p.thumbnail %}<img src="{{ p.thumbnail }}" alt="" loading="lazy">{% endif %}</span>
+  <span class="tile-body">
+    <span class="tile-title">{{ p.title }}</span>
+    {% if p.status %}<span class="tile-label">{{ p.status }}</span>{% endif %}
+  </span>
+</a>
+{%- endmacro %}
+
+{% macro highlight_entry(h) -%}
+<li>
+  <time datetime="{{ h.date }}">{{ h.date | month_year }}</time>
+  <div class="timeline-text">{{ h.text | md_inline | safe }}{% if h.project_obj %} <a class="timeline-project" href="{{ h.project_obj.url }}">Project</a>{% endif %}</div>
+</li>
+{%- endmacro %}
+
+{% macro icon(name) -%}
+{% if name == 'researchgate' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="12" y="16.2" font-family="Georgia, serif" font-size="10" fill="currentColor" text-anchor="middle">R<tspan font-size="7" dy="-3">G</tspan></text></svg>
+{% elif name == 'orcid' %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="12" y="15.6" font-family="Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="currentColor" text-anchor="middle">iD</text></svg>
+{% elif name == 'osf' %}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+{% elif name == 'linkedin' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 10.5v6M7.5 7.6v.1M11 16.5v-6m0 2.6c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6v3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+{% elif name == 'cv' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L19 7v14.5H6z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 2.5V7.5h5M9 12h7M9 15h7M9 18h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+{% elif name == 'scholar' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5 12 4l10 5.5-10 5.5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 12v4.5c3 2.5 8 2.5 11 0V12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+{% elif name == 'github' %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+{% elif name == 'email' %}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m3 6 9 7 9-7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+{% else %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 20 4M13 4h7v7M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>{% endif %}
+{%- endmacro %}
+
+{% macro link_tiles(links) -%}
+{% if links %}
+<ul class="link-tiles reveal">
+  {% for l in links %}
+  <li><a href="{{ l.url }}">
+    <span class="link-icon">{{ icon(l.icon) }}</span>
+    <span class="link-label">{{ l.label }}</span>
+    {% if l.detail %}<span class="link-detail">{{ l.detail }}</span>{% endif %}
+  </a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{%- endmacro %}
+
+{% macro output_entry(o, show_project=true) -%}
+<li class="output" data-type="{{ o.type_label | slugify }}">
+  <span class="output-date">{{ o.date | month_year }}</span>
+  <div>
+    {% if o.authors %}<span class="authors">{{ o.authors | authors | safe }}</span>{% endif %}
+    <span class="output-title">{% if o.links and o.links[0].url %}<a href="{{ o.links[0].url }}">{{ o.title }}</a>{% else %}{{ o.title }}{% endif %}{% if o.title and o.title[-1] not in '?!.' %}.{% endif %}</span>
+    {% if o.venue %}<span class="venue">{{ o.venue }}{% if o.place %}, {{ o.place }}{% endif %}.</span>{% endif %}
+    <span class="meta">{{ o.type_label }}{% for l in o.links %} · <a href="{{ l.url }}">{{ l.label }}</a>{% endfor %}{% if show_project and o.project_obj %} · from <a href="{{ o.project_obj.url }}">{{ o.project_obj.title }}</a>{% endif %}</span>
+    {% if o.bibtex_text %}<details class="cite"><summary>Cite (BibTeX)</summary><pre><code>{{ o.bibtex_text }}</code></pre><button type="button" class="copy-bib">Copy</button></details>{% endif %}
+  </div>
+</li>
+{%- endmacro %}
+
+{% macro blocks(list) -%}
+{% for b in list or [] %}
+  {% if b.type == 'text' %}
+  <div class="block prose">{{ b.body | md | safe }}</div>
+  {% elif b.type == 'figure' and b.image %}
+  <figure class="block figure{% if b.wide %} wide{% elif b.narrow %} narrow{% endif %}">
+    <img src="{{ b.image }}" alt="{{ b.alt or b.caption or '' }}" loading="lazy">
+    {% if b.caption %}<figcaption>{{ b.caption | md_inline | safe }}</figcaption>{% endif %}
+  </figure>
+  {% elif b.type == 'interactive' and b.file %}
+  <figure class="block figure wide">
+    <iframe src="{{ b.file }}" title="{{ b.caption or 'Interactive figure' }}" style="height: {{ b.height or 480 }}px" loading="lazy"></iframe>
+    {% if b.caption %}<figcaption>{{ b.caption | md_inline | safe }} <a href="{{ b.file }}">Open full screen</a></figcaption>{% endif %}
+  </figure>
+  {% elif b.type == 'video' and b.url %}
+  <figure class="block figure wide">
+    {% set yt = youtube_id(b.url) %}
+    {% if yt %}<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{{ yt }}" title="{{ b.caption or 'Video' }}" allowfullscreen loading="lazy"></iframe></div>
+    {% else %}<p><a href="{{ b.url }}">Watch the video</a></p>{% endif %}
+    {% if b.caption %}<figcaption>{{ b.caption | md_inline | safe }}</figcaption>{% endif %}
+  </figure>
+  {% elif b.type == 'quote' and b.text %}
+  <blockquote class="block">{{ b.text | md | safe }}{% if b.source %}<cite>{{ b.source }}</cite>{% endif %}</blockquote>
+  {% endif %}
+{% endfor %}
+{%- endmacro %}
+
+{% macro resources(links) -%}
+{% if links %}
+<ul class="resources">
+  {% for l in links %}{% set u = (l.url or '') | lower %}<li><a href="{{ l.url }}"{% if u.startswith('http') %} rel="noopener"{% endif %}><span class="ico" aria-hidden="true">{% if u.endswith('.pdf') %}&#8595;{% elif u.startswith('http') %}&#8599;{% else %}&#8594;{% endif %}</span>{{ l.label }}</a>{% if l.note %} <span class="meta">{{ l.note }}</span>{% endif %}</li>{% endfor %}
+</ul>
+{% endif %}
+{%- endmacro %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "macros.html" import project_tile, highlight_entry, link_tiles %}
+{% block content %}
+{% if site.hero_background and site.hero_person %}
+<section class="stage" data-stage aria-label="Portrait">
+  <div class="stage-layer stage-bg" data-layer="bg"><img src="{{ site.hero_background }}" alt="" fetchpriority="high"></div>
+  <div class="stage-layer stage-person" data-layer="person"><img src="{{ site.hero_person }}" alt="{{ site.hero_alt or 'Portrait of ' ~ site.name }}" fetchpriority="high"></div>
+  <div class="stage-fade" data-layer="fade"></div>
+</section>
+<section class="hero hero-after">
+  <div class="hero-text">
+    <h1 class="hero-title reveal">{{ site.greeting or site.name }}</h1>
+    <div class="hero-intro reveal">{{ site.intro | md | safe }}</div>
+    {% if interests %}
+    <div class="topics reveal">
+      <p class="topics-lead">{{ site.interests_lead or "Explore my latest projects, talks, ideas and papers on:" }}</p>
+      <ul class="topic-list">
+        {% for i in interests %}<li><a class="interest" href="/?topic={{ i.slug }}#projects" data-tag="{{ i.slug }}" title="Show my projects on {{ i.name }}">{{ i.name[:1] | upper }}{{ i.name[1:] }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+  {{ link_tiles(site.links) }}
+</section>
+{% else %}
+<section class="hero" data-hero>
+  {% if site.portrait %}
+  <div class="hero-photo" data-hero-photo>
+    <img src="{{ site.portrait }}" alt="Portrait of {{ site.name }}">
+  </div>
+  {% endif %}
+  <div class="hero-text">
+    <h1 class="hero-title reveal">{{ site.greeting or site.name }}</h1>
+    <div class="hero-intro reveal">{{ site.intro | md | safe }}</div>
+    {% if interests %}
+    <p class="hero-interests reveal">{{ site.interests_lead or "I'm interested in" }}
+    {%- for i in interests %}{% if loop.last and not loop.first %} and{% elif not loop.first %},{% endif %} <a class="interest" href="/projects/?topic={{ i.slug }}" data-tag="{{ i.slug }}">{{ i.name }}</a>{% endfor %}.</p>
+    {% endif %}
+    {{ link_tiles(site.links) }}
+  </div>
+</section>
+{% endif %}
+
+<section class="section" id="projects">
+  <h2>Current projects</h2>
+  <div>
+    <p class="filter-note" hidden><span>Projects on <strong class="filter-name"></strong> are highlighted below. Pick another topic above, or <a href="#projects" class="filter-clear">show all projects</a>.</span></p>
+    <div class="project-grid">
+      {% for p in projects %}{{ project_tile(p) }}{% endfor %}
+    </div>
+    <p class="more"><a href="/projects/">There is more: see all projects</a></p>
+  </div>
+</section>
+
+{% if highlights %}
+<section class="section" id="highlights">
+  <h2>Recent highlights</h2>
+  <div>
+    <ol class="timeline">
+      {% for h in highlights %}{{ highlight_entry(h) }}{% endfor %}
+    </ol>
+    <p class="more"><a href="/news/">See all</a></p>
+  </div>
+</section>
+{% endif %}
+
+{% if measures and site.measures_intro %}
+<section class="section" id="measures">
+  <h2>Measures</h2>
+  <div class="prose">
+    {{ site.measures_intro | md | safe }}
+    <p class="more"><a href="/measures/">{{ site.measures_link_text or "See our measures and how to use them" }}</a></p>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" id="contact">
+  <h2>Let's talk</h2>
+  <div class="prose">
+    {{ site.contact | md | safe }}
+    {% if site.email %}<p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>{% endif %}
+    {% if site.address %}<p class="meta">{{ site.address | md_inline | safe }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

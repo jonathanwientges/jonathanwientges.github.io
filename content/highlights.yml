@@ -1,0 +1,20 @@
+# Recent highlights: short, flexible one-liners for the start page (talks, news, papers, anything).
+# Edit in the content manager under "Highlights". Markdown links work: [text](https://...)
+- date: 2026-12-01
+  text: "Wrote an article with Sonja Perren for the *Schulblatt Thurgau* on how we assess cooperation in kindergarten. [Read the article (PDF, German)](/media/press/2026-schulblatt-tg-kooperation.pdf)"
+  project: observing-social-emotional-competencies-in-the-classroom
+- date: 2026-06-17
+  text: "Chaired a symposium on making children's competencies visible in LEAPS at the SGBF congress in St. Gallen, and presented BASES, our observation measure for social-emotional competencies in the classroom and the gym."
+  project: observing-social-emotional-competencies-in-the-classroom
+- date: 2026-05-14
+  text: "Poster with first results of the BASES-Sport validation study at the asp conference in Heidelberg. [See the poster](/media/posters/2026-asp-bases-sport-poster.pdf)"
+  project: assessing-social-emotional-competencies-in-children
+- date: 2026-02-02
+  text: "Co-chaired the symposium *The Mosaik of Childhood* with Laura C. Dapp at the SSECR annual meeting in Fribourg, and presented the BASES-Sport validation study."
+  project: assessing-social-emotional-competencies-in-children
+- date: 2025-09-03
+  text: "Poster on the BASES-Sport validation study at the CIAPSE congress in Zurich. [See the poster](/media/posters/2025-ciapse-bases-sport-poster.pdf)"
+  project: assessing-social-emotional-competencies-in-children
+- date: 2025-05-31
+  text: "Presented the pegboard, our new task for cognitive and physical effort, at the asp conference in Bochum. [Read the preprint](https://doi.org/10.13140/RG.2.2.23574.46401)"
+  project: a-pegboard-system-for-cognitive-and-physical-effort

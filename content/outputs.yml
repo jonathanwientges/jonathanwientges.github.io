@@ -1,0 +1,70 @@
+# Talks, posters, papers and news. Edit in the content manager under "Talks & publications".
+# type: talk | poster | paper | preprint | chapter | news
+# project: file name of the related project (e.g. language-and-cooperation), optional
+# Only the month and year of the date are shown.
+- date: 2026-12-01
+  type: news
+  title: "Kooperationsfähigkeit im Kindergarten: Wie lässt sie sich einschätzen?"
+  authors: Perren, S., & Wientges, J.
+  venue: Schulblatt Thurgau, 4/2026
+  project: observing-social-emotional-competencies-in-the-classroom
+  links:
+    - label: Article (PDF)
+      url: /media/press/2026-schulblatt-tg-kooperation.pdf
+    - label: Full issue
+      url: https://schulblatt-thurgau-newsletter.ch/4_2026/
+- date: 2026-06-17
+  type: talk
+  title: "BASES – Ein Instrument zur Verhaltensbeobachtung sozial-emotionaler Kompetenzen im Klassenzimmer und der Turnhalle"
+  authors: Wientges, J., Herrmann, C., & Perren, S.
+  venue: "Symposium «Kompetenzen sichtbar machen: Innovative Zugänge zu Kreativität, Sprache und sozial-emotionalen Kompetenzen bei LEAPS» (chair: J. Wientges; discussant: A. Garrote), Annual Congress of the Swiss Society for Research in Education (SGBF)"
+  place: St. Gallen
+  project: observing-social-emotional-competencies-in-the-classroom
+- date: 2026-05-14
+  type: poster
+  title: "Measuring Social-Emotional Competencies in Sport: The BASES-Sport Validation Study"
+  authors: Wientges, J., Herrmann, C., & Perren, S.
+  venue: 58th Annual Conference of the German Association of Sport Psychology (asp)
+  place: Heidelberg
+  project: assessing-social-emotional-competencies-in-children
+  links:
+    - label: Poster (PDF)
+      url: /media/posters/2026-asp-bases-sport-poster.pdf
+- date: 2026-02-02
+  type: talk
+  title: "Measuring Social-Emotional Competencies in Sport: The BASES-Sport Validation Study"
+  authors: Wientges, J., Herrmann, C., & Perren, S.
+  venue: "Symposium «The Mosaik of Childhood: Linking Sport Activities, Competence, Self-Perceptions, and Well-Being to Foster Resilience for Challenging Childhoods» (chairs: J. Wientges & L. C. Dapp), 7th Annual Meeting of the Swiss Society for Early Childhood Research (SSECR)"
+  place: Fribourg
+  project: assessing-social-emotional-competencies-in-children
+- date: 2025-09-03
+  type: poster
+  title: "Measuring Social-Emotional Competencies in Sport: The BASES-Sport Validation Study"
+  authors: Wientges, J., Herrmann, C., & Perren, S.
+  venue: "CIAPSE Congress 2025: Holistic approaches to childhood development"
+  place: Zurich
+  project: assessing-social-emotional-competencies-in-children
+  links:
+    - label: Poster (PDF)
+      url: /media/posters/2025-ciapse-bases-sport-poster.pdf
+    - label: Book of abstracts
+      url: https://doi.org/10.5281/zenodo.16870917
+- date: 2025-05-31
+  type: talk
+  title: "A Novel Approach to Analysing Cognitive and Physical Effort in a Unified Motor Task"
+  authors: Wientges, J., Bieleke, M., Wolff, W., Fischer, U., & Schüler, J.
+  venue: 57th Annual Conference of the German Association of Sport Psychology (asp)
+  place: Bochum
+  project: a-pegboard-system-for-cognitive-and-physical-effort
+  links:
+    - label: Preprint
+      url: https://doi.org/10.13140/RG.2.2.23574.46401
+- date: 2025-05-15
+  type: preprint
+  title: "A Novel Approach to Analysing Cognitive and Physical Effort in a Unified Motor Task"
+  authors: Wientges, J., Bieleke, M., Wolff, W., Fischer, U., & Schüler, J.
+  venue: Preprint on ResearchGate
+  project: a-pegboard-system-for-cognitive-and-physical-effort
+  links:
+    - label: Preprint
+      url: https://doi.org/10.13140/RG.2.2.23574.46401

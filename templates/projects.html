@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import project_tile %}
+{% block title %}Projects · {{ site.name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <h1 class="page-title">Projects</h1>
+  <div>
+    <p class="topic-filter">Topics:
+      <a href="/projects/" class="filter-all" aria-current="true">all</a>{% for i in interests %} · <a href="/projects/?topic={{ i.slug }}" class="interest" data-tag="{{ i.slug }}">{{ i.name }}</a>{% endfor %}
+    </p>
+    <div class="project-grid">
+      {% for p in projects %}{{ project_tile(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

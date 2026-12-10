@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import blocks, resources, output_entry %}
+{% block title %}{{ project.title }} · {{ site.name }}{% endblock %}
+{% block description %}{{ project.summary or site.description }}{% endblock %}
+{% block content %}
+<article class="detail">
+  <p class="back"><a href="/#projects">Back to projects</a></p>
+  <h1>{{ project.title }}</h1>
+  <p class="meta">{% if project.status %}{{ project.status }}{% endif %}{% if project.status and project.tags %} — {% endif %}{% for t in project.tags %}<a href="/projects/?topic={{ t.slug }}">{{ t.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% if project.research_obj %}<p class="meta part-of">Part of the research project <a href="{{ project.research_obj.url }}">{{ project.research_obj.title }}</a></p>{% endif %}
+  {% if project.summary %}<p class="lede">{{ project.summary | md_inline | safe }}</p>{% endif %}
+
+  {% if project.links %}
+  <aside class="resources-box" aria-label="Resources">
+    <h2>Resources</h2>
+    {{ resources(project.links) }}
+  </aside>
+  {% endif %}
+
+  {{ blocks(project.blocks) }}
+  {% if project.body %}<div class="block prose">{{ project.body | md | safe }}</div>{% endif %}
+
+  {% if project.outputs %}
+  <section class="section-plain">
+    <h2>From this project</h2>
+    <ul class="outputs">{% for o in project.outputs %}{{ output_entry(o, false) }}{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {% if project.people %}
+  <section class="section-plain">
+    <h2>Team</h2>
+    <p>{{ project.people | md_inline | safe }}</p>
+  </section>
+  {% endif %}
+
+  {% if related %}
+  <section class="section-plain">
+    <h2>Related projects</h2>
+    <ul class="plain">{% for r in related %}<li><a href="{{ r.url }}">{{ r.title }}</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

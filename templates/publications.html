@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import output_entry %}
+{% block title %}Publications and talks · {{ site.name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <h1 class="page-title">Publications and talks</h1>
+  <div>
+    {% if site.publications_intro %}<div class="prose">{{ site.publications_intro | md | safe }}</div>{% endif %}
+    <p class="type-filter">
+      <a href="#" data-type="" aria-current="true">All ({{ outputs | length }})</a>{% for label, n in type_counts | dictsort %} · <a href="#" data-type="{{ label | slugify }}">{{ label }} ({{ n }})</a>{% endfor %}
+    </p>
+    {% for year, items in outputs | groupby('date_obj.year') | reverse %}
+    <div class="year-group">
+      <h2 class="year">{{ year }}</h2>
+      <ul class="outputs">{% for o in items %}{{ output_entry(o) }}{% endfor %}</ul>
+    </div>
+    {% endfor %}
+    <p class="bib-all"><a href="/publications/publications.bib" download>Download all as BibTeX (.bib)</a></p>
+  </div>
+</section>
+{% endblock %}

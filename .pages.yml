@@ -1,0 +1,277 @@
+# Content manager (Pages CMS, https://app.pagescms.org) — defines the editing forms.
+# Every form below writes to one file or folder in content/.
+
+media:
+  input: media
+  output: /media
+  # web-friendly formats only (browsers can't show TIF; export figures as PNG or JPG)
+  extensions: [jpg, jpeg, png, webp, svg, gif, pdf, html]
+
+content:
+  # ---------- Profile ----------
+  - name: profile
+    label: Profile
+    type: file
+    path: content/site.yml
+    fields:
+      - { name: name, label: Name, type: string }
+      - { name: description, label: Short description (for search engines), type: text }
+      - { name: portrait, label: "Portrait (used when no layered header photo is set)", type: image }
+      - { name: hero_background, label: "Header photo: background layer", type: image }
+      - { name: hero_person, label: "Header photo: you, cut out (transparent, same size)", type: image }
+      - { name: hero_alt, label: Header photo description for screen readers, type: string }
+      - { name: greeting, label: "Headline (e.g. Hi, I'm Jonathan)", type: string }
+      - name: intro
+        label: Intro text
+        type: rich-text
+        options: { format: markdown }
+      - { name: interests_lead, label: "Line above your topics (e.g. Explore my latest projects, talks, ideas and papers on:)", type: string }
+      - name: interests
+        label: "Interests (also used as project topics)"
+        type: string
+        list: true
+      - name: links
+        label: Profile links (shown as tiles)
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string }
+          - { name: detail, label: Small text under the label, type: string }
+          - name: icon
+            label: Icon
+            type: select
+            options:
+              values: [researchgate, orcid, osf, linkedin, cv, scholar, github, email, link]
+          - { name: url, label: Link or uploaded file, type: string }
+      - { name: email, label: Email, type: string }
+      - { name: address, label: Affiliation line, type: string }
+      - name: contact
+        label: "Contact text (Let's talk)"
+        type: rich-text
+        options: { format: markdown }
+      - name: measures_page_intro
+        label: Intro text on the Measures page (above the tiles)
+        type: rich-text
+        options: { format: markdown }
+      - name: measures_intro
+        label: "Start page: text of the Measures section"
+        type: rich-text
+        options: { format: markdown }
+      - { name: measures_link_text, label: "Start page: link text to the Measures page", type: string }
+      - name: author_names
+        label: Your name as it appears in author lists (printed bold)
+        type: string
+        list: true
+      - { name: highlights_on_home, label: Number of highlights on start page, type: number }
+      - name: publications_intro
+        label: Intro text on the publications page
+        type: rich-text
+        options: { format: markdown }
+      - name: research_intro
+        label: Intro text on the research projects page
+        type: rich-text
+        options: { format: markdown }
+      - { name: draft, label: "Draft mode (hide from search engines)", type: boolean }
+      - { name: domain, label: "Custom domain (leave empty for now)", type: string }
+
+  # ---------- Projects ----------
+  - name: projects
+    label: Projects
+    type: collection
+    path: content/projects
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [title, status]
+      sort: order
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: summary, label: One-sentence summary, type: text }
+      - name: status
+        label: Status
+        type: select
+        options:
+          values: [Idea, Planning, Data collection, Presentation, Paper in preparation, Under review, Published, Measure, Side project]
+      - { name: research_project, label: "Part of research project (its name, e.g. MOSAIK)", type: string }
+      - name: interests
+        label: "Topics (must match your interests in Profile)"
+        type: string
+        list: true
+      - { name: thumbnail, label: Card image, type: image }
+      - { name: featured, label: "Show on start page (only the first 6 by position are shown)", type: boolean, default: true }
+      - { name: order, label: "Position (1 = first)", type: number }
+      - { name: short_link, label: "Short link for posters/QR codes (e.g. coop → /coop)", type: string }
+      - &links
+        name: links
+        label: Resources (paper, slides, OSF …)
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string }
+          - { name: url, label: Link or uploaded file, type: string }
+          - { name: note, label: Small note (optional), type: string }
+      - { name: people, label: Team (optional), type: string }
+      - &blocks
+        name: blocks
+        label: Page content
+        type: block
+        list: true
+        blockKey: type
+        blocks:
+          - name: text
+            label: Text
+            fields:
+              - name: body
+                label: Text
+                type: rich-text
+                options: { format: markdown }
+          - name: figure
+            label: Image / figure
+            fields:
+              - { name: image, label: Image, type: image }
+              - { name: caption, label: Caption, type: string }
+              - { name: alt, label: Description for screen readers, type: string }
+              - { name: wide, label: Extra wide, type: boolean }
+              - { name: narrow, label: Narrow (for upright photos), type: boolean }
+          - name: interactive
+            label: Interactive graphic (HTML file)
+            fields:
+              - { name: file, label: HTML file, type: file }
+              - { name: height, label: Height in pixels, type: number, default: 480 }
+              - { name: caption, label: Caption, type: string }
+          - name: video
+            label: Video
+            fields:
+              - { name: url, label: YouTube or other video link, type: string }
+              - { name: caption, label: Caption, type: string }
+          - name: quote
+            label: Quote
+            fields:
+              - { name: text, label: Quote, type: text }
+              - { name: source, label: Source, type: string }
+
+  # ---------- Research projects (menu: Research projects) ----------
+  - name: research
+    label: Research projects
+    type: collection
+    path: content/research
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [title, status]
+      sort: order
+    fields:
+      - { name: title, label: "Short name / acronym (e.g. MOSAIK)", type: string, required: true }
+      - { name: full_title, label: Full title, type: text }
+      - { name: summary, label: Two-sentence summary, type: text }
+      - { name: role, label: My role, type: string }
+      - { name: period, label: "Period (e.g. 2025–2028)", type: string }
+      - name: status
+        label: Status
+        type: select
+        options:
+          values: [Ongoing, Completed]
+      - { name: order, label: "Position (1 = first)", type: number }
+      - { name: part_of, label: "Part of a larger project (its file name, e.g. leaps)", type: string }
+      - { name: logo, label: "Logo (optional; otherwise the short name is shown)", type: image }
+      - { name: website, label: Official project website, type: string }
+      - { name: website_label, label: "Link text for the website (optional, e.g. DFG project entry)", type: string }
+      - { name: funding, label: Funding, type: string }
+      - name: institutions
+        label: Institutions
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: role, label: "Role (Lead, Partner …)", type: string }
+          - { name: url, label: Website (optional), type: string }
+      - name: people
+        label: Team
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: role, label: Role, type: string }
+      - *blocks
+
+  # ---------- Highlights (start page timeline) ----------
+  - name: highlights
+    label: Highlights
+    type: file
+    path: content/highlights.yml
+    list: true
+    fields:
+      - { name: date, label: Date, type: date }
+      - name: text
+        label: "Text (one or two sentences, links allowed)"
+        type: rich-text
+        options: { format: markdown }
+      - { name: project, label: "Related project (its file name, optional)", type: string }
+
+  # ---------- Talks & publications ----------
+  - name: outputs
+    label: Talks & publications
+    type: file
+    path: content/outputs.yml
+    list: true
+    fields:
+      - { name: date, label: Date, type: date }
+      - name: type
+        label: Type
+        type: select
+        options:
+          values:
+            - { name: talk, label: Talk }
+            - { name: poster, label: Poster }
+            - { name: paper, label: Journal article }
+            - { name: preprint, label: Preprint }
+            - { name: chapter, label: Book chapter }
+      - { name: title, label: Title, type: string }
+      - { name: authors, label: "Authors (e.g. Wientges, J., & Smith, A.)", type: string }
+      - { name: venue, label: Conference or journal, type: string }
+      - { name: place, label: City, type: string }
+      - { name: project, label: "Related project (its file name, e.g. cooperation)", type: string }
+      - { name: doi, label: "DOI (optional, e.g. 10.1234/abcd; used for the BibTeX entry)", type: string }
+      - { name: bibtex, label: "Own BibTeX entry (optional; replaces the automatic one)", type: text }
+      - name: links
+        label: Links (slides, poster, DOI …)
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string }
+          - { name: url, label: Link or uploaded file, type: string }
+
+  # ---------- Measures ----------
+  - name: measures
+    label: Measures
+    type: collection
+    path: content/measures
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view: { primary: title }
+    fields:
+      - { name: title, label: Name, type: string, required: true }
+      - { name: tagline, label: "Tile: what it measures (one short line)", type: string }
+      - { name: versions, label: "Tile: versions or status (e.g. BASES-Class · BASES-Sport)", type: string }
+      - { name: summary, label: One-sentence summary (top of its page), type: text }
+      - { name: order, label: Position, type: number }
+      - *links
+      - *blocks
+
+  # ---------- Free pages ----------
+  - name: pages
+    label: Free pages
+    type: collection
+    path: content/pages
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view: { primary: title }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: summary, label: Intro sentence, type: text }
+      - { name: in_menu, label: Show in menu, type: boolean }
+      - { name: menu_order, label: Position in menu, type: number }
+      - *links
+      - *blocks

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Research projects · {{ site.name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <h1 class="page-title">Research projects</h1>
+  <div>
+    {% if site.research_intro %}<div class="prose research-intro">{{ site.research_intro | md | safe }}</div>{% endif %}
+    {% for r in research %}
+    <article class="rp-row">
+      <a class="rp-mark" href="{{ r.url }}" tabindex="-1" aria-hidden="true">{% if r.logo %}<img src="{{ r.logo }}" alt="">{% else %}<span>{{ r.title }}</span>{% endif %}</a>
+      <div>
+        <h2><a href="{{ r.url }}">{{ r.title }}</a></h2>
+        {% if r.full_title %}<p class="rp-full">{{ r.full_title }}</p>{% endif %}
+        <p class="meta">{{ [r.status, r.period, r.role] | select | join(' · ') }}</p>
+        <p class="rp-links">
+          <a href="{{ r.url }}">More about {{ r.title }}</a>
+          {% if r.website %}<a class="ext" href="{{ r.website }}">{{ r.website_label or "Project website" }}</a>{% endif %}
+          {% if r.parent %}<span class="meta">Part of <a href="{{ r.parent.url }}">{{ r.parent.title }}</a></span>{% endif %}
+          {% if r.studies %}<span class="meta">{{ r.studies | length }} of my studies</span>{% endif %}
+        </p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

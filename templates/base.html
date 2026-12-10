@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js");</script>
+<title>{% block title %}{{ site.name }}{% endblock %}</title>
+{% if site.draft %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
+<link rel="preload" href="/static/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css?v={{ build_id }}">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body class="page-{{ page_id }}">
+<header class="site-header wrap">
+  <a class="site-name" href="/">{{ site.name }}</a>
+  <nav aria-label="Main">
+    {% for item in menu %}<a href="{{ item.url }}"{% if item.url.strip('/') == page_id %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+  </nav>
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer wrap">
+  <span>&copy; {{ year }} {{ site.name }} · <a href="/impressum/">Legal notice</a> · <a href="/privacy/">Privacy policy</a></span>
+  <span>{% for l in site.links %}<a href="{{ l.url }}">{{ l.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</span>
+</footer>
+<script src="/static/site.js?v={{ build_id }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+name: Jonathan Wientges
+description: Doctoral researcher studying social-emotional and motor development
+  in young children.
+portrait: /media/portrait-placeholder.svg
+hero_background: /media/hero/hero-background.jpg
+hero_person: /media/hero/hero-person.webp
+hero_alt: Jonathan smiling in front of a mountain landscape
+greeting: Hi, I'm Jonathan
+intro: I'm a doctoral researcher at the University of Konstanz and the Thurgau
+  University of Teacher Education.
+interests_lead: "Explore my latest projects, ideas and papers on:"
+interests:
+  - social-emotional development
+  - motor development
+  - effort
+  - synchrony
+links:
+  - label: ResearchGate
+    detail: Profile and papers
+    icon: researchgate
+    url: https://www.researchgate.net/profile/Jonathan_Wientges
+  - label: ORCID
+    detail: 0009-0008-5376-6241
+    icon: orcid
+    url: https://orcid.org/0009-0008-5376-6241
+  - label: OSF
+    detail: Data, code, preregistrations
+    icon: osf
+    url: https://osf.io/tj5n2/
+  - label: LinkedIn
+    detail: Professional profile
+    icon: linkedin
+    url: https://de.linkedin.com/in/jonathan-wientges-4509051ba
+email: jonathan.wientges@uni-konstanz.de
+address: University of Konstanz · Thurgau University of Teacher Education
+contact: Always happy to talk research. Drop me a line, or say hi if we cross
+  paths at a conference.
+measures_intro: >-
+  Some questions can’t be answered with existing measures, so we build our
+  own.  
+
+  I’m happy to share them.
+measures_link_text: Browse our measures, manuals and how to cite them
+author_names:
+  - Wientges, J.
+  - J. Wientges
+  - Jonathan Wientges
+highlights_on_home: 5
+publications_intro: Most of my work is still on its way into journals. Until
+  then, you'll find the talks and posters here, with slides where I could share
+  them.
+research_intro: The larger research projects I work in or am associated with. My
+  own studies within them are listed on each project's page.
+draft: false

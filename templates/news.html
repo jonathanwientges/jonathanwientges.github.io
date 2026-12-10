@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import highlight_entry %}
+{% block title %}Highlights · {{ site.name }}{% endblock %}
+{% block content %}
+<section class="section">
+  <h1 class="page-title">Highlights</h1>
+  <div>
+    <ol class="timeline">
+      {% for h in highlights %}{{ highlight_entry(h) }}{% endfor %}
+    </ol>
+  </div>
+</section>
+{% endblock %}

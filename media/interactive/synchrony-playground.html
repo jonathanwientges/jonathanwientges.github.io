@@ -1,0 +1,500 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Heart-rate synchrony playground</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face { font-family: "Source Serif 4"; src: url("/static/fonts/source-serif-4-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Source Serif 4"; src: url("/static/fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Source Sans 3"; src: url("/static/fonts/source-sans-3-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Source Sans 3"; src: url("/static/fonts/source-sans-3-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+/* Matches the website: white page, hairlines, square corners, one ink-blue accent. Light only (the frame on the site is white). */
+:root {
+  --bg: #ffffff; --surface: #ffffff; --fg: #1c1c1c; --muted: #5d5d5d; --line: #d9d9d9;
+  --accent: #1d4a86; --accent-soft: #e6edf7;
+  --child-a: #1d4a86; --child-b: #c46a12;
+  --cone: rgba(255, 255, 255, 0.62);
+  --font-display: "Source Serif 4", Georgia, serif;
+  --font-body: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+html, body { margin: 0; background: var(--bg); }
+body { color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 22px 18px 28px; display: grid; gap: 22px; }
+h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.25; margin: 0; }
+h2 { font-size: 21px; }
+h3 { font-size: 16.5px; }
+p { margin: 0; }
+.prose { font-family: var(--font-display); font-size: 16.5px; max-width: 68ch; display: grid; gap: 10px; }
+.small { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.panel { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 14px; min-width: 0; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 26px; }
+.slider { display: grid; gap: 3px; font-size: 14.5px; }
+.slider .row { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.slider .small { font-weight: 400; }
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; max-width: 60ch; }
+.check input { margin-top: 4px; accent-color: var(--accent); }
+.btn { font: 600 14px var(--font-body); color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 0; padding: 6px 12px; cursor: pointer; }
+.btn:hover { background: var(--accent-soft); }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plotlabel { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 2px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.plotlabel span.key { font-weight: 400; display: inline-flex; align-items: center; gap: 5px; }
+.swatch { display: inline-block; width: 16px; height: 3px; }
+.box { display: inline-block; width: 12px; height: 12px; }
+canvas { display: block; width: 100%; }
+.plotbox { position: relative; }
+.tip { position: absolute; pointer-events: none; background: #fff; color: var(--fg); border: 1px solid var(--line); padding: 5px 8px; font-family: var(--font-mono); font-size: 12px; line-height: 1.45; white-space: nowrap; z-index: 2; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.metric { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 10px; display: grid; gap: 2px; align-content: start; }
+.metric .k { font-size: 13px; font-weight: 600; color: var(--muted); }
+.metric .v { font: 500 19px var(--font-mono); font-variant-numeric: tabular-nums; }
+.metric .d { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.casecap { font-size: 14px; color: var(--muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 400; }
+.status { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-height: 1em; }
+.read { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 26px; }
+.read div { display: grid; gap: 4px; font-size: 14.5px; }
+ul.ideas { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; font-size: 15px; }
+</style>
+
+<main class="wrap">
+  <section class="panel" style="border-top:0; padding-top:0">
+    <h2>The idea in one minute</h2>
+    <div class="prose">
+      <p>Two simulated children, about four minutes of a joint task. Every now and then they really work together (the blue stretches in the top strip). During those stretches, some of the little ups and downs in their heart rates are caused by the same moments: a piece that fits, a laugh, a small setback. Outside those stretches, each heart does its own thing.</p>
+      <p>The question for the plot is simple: <i>when do the two heart-rate curves rise and fall together, and is that more than you would see by pure chance?</i> Move the sliders and watch what happens.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Set up the two children</h3>
+    <div class="sliders">
+      <label class="slider" for="pg-ep">
+        <span class="row"><span>Working together for</span><span class="mono" id="pg-ep-v"></span></span>
+        <input type="range" id="pg-ep" min="5" max="90" step="5" value="40">
+        <span class="small">How long each stretch of real teamwork lasts.</span>
+      </label>
+      <label class="slider" for="pg-gap">
+        <span class="row"><span>Then apart for</span><span class="mono" id="pg-gap-v"></span></span>
+        <input type="range" id="pg-gap" min="5" max="90" step="5" value="30">
+        <span class="small">How long each child works on their own before teaming up again.</span>
+      </label>
+      <label class="slider" for="pg-str">
+        <span class="row"><span>How much they share</span><span class="mono" id="pg-str-v"></span></span>
+        <input type="range" id="pg-str" min="0" max="100" step="10" value="100">
+        <span class="small">While together, how many of their heart-rate reactions come from the same moments. 0&nbsp;%: side by side, but each reacting to their own things.</span>
+      </label>
+      <label class="slider" for="pg-gl">
+        <span class="row"><span>Quick glances per minute</span><span class="mono" id="pg-gl-v"></span></span>
+        <input type="range" id="pg-gl" min="0" max="12" step="1" value="2">
+        <span class="small">Brief shared moments while apart, like looking up at the same time.</span>
+      </label>
+    </div>
+    <div class="controls">
+      <label class="check" for="pg-breath"><input type="checkbox" id="pg-breath"><span>Same breathing rhythm <span class="small">(breathing also moves the heart rate; think of two children talking in turns)</span></span></label>
+      <button class="btn" type="button" id="pg-seed">Simulate a new pair</button>
+      <span class="status" id="pg-status"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div>
+      <div class="plotlabel">What the children are doing <span class="key"><span class="box" style="background:rgba(29,74,134,.28)"></span>working together</span><span class="key"><span class="swatch" style="background:var(--muted); width:2px; height:12px"></span>quick glance</span></div>
+      <div class="plotbox"><canvas id="pg-strip" aria-label="When the children work together"></canvas></div>
+    </div>
+    <div>
+      <div class="plotlabel">Their heart rates <span class="key"><span class="swatch" style="background:var(--child-a)"></span>child A</span><span class="key"><span class="swatch" style="background:var(--child-b)"></span>child B</span></div>
+      <div class="plotbox"><canvas id="pg-hr" aria-label="Heart rate of both children"></canvas></div>
+    </div>
+    <div>
+      <div class="plotlabel">The synchrony map <span class="key"><span class="box" style="width:54px; background:linear-gradient(90deg,#440154,#31688e,#35b779,#fde725)"></span>not in sync → in sync</span><span class="key"><span class="box" style="width:16px; height:14px; background:#31688e; outline:1.5px solid #fff; outline-offset:-4px"></span>white outline: more than chance</span></div>
+      <div class="plotbox"><canvas id="pg-map" aria-label="Cross-wavelet coherence map"></canvas><div class="tip" id="pg-tip" hidden></div></div>
+    </div>
+    <div>
+      <div class="plotlabel">Synchrony over time <span class="key"><span class="swatch" style="background:var(--accent)"></span>average inside the dashed box</span><span class="key"><span class="swatch" style="background:var(--fg); height:1px"></span>chance level</span></div>
+      <div class="plotbox"><canvas id="pg-series" aria-label="Synchrony over time"></canvas></div>
+    </div>
+    <div class="metrics" id="pg-metrics"></div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+"use strict";
+// ---------- basics ----------
+const DT = 0.5;                                    // 2 samples per second
+const PMIN = 2, PMAX = 64, M = 52;
+const PERIODS = Array.from({ length: M }, (_, j) => PMIN * Math.pow(PMAX / PMIN, j / (M - 1)));
+const W0 = 6, FOURIER = (W0 + Math.sqrt(2 + W0 * W0)) / (4 * Math.PI);
+const SCALES = PERIODS.map(p => p * FOURIER);
+const EDGE = SCALES.map(s => Math.SQRT2 * s);      // cone of influence, seconds from each end
+const BANDS = {
+  breath: { lo: 2, hi: 3.2, label: "Breathing", long: "Children's breathing" },
+  hf: { lo: 2, hi: 8, label: "HF", long: "HF" },
+  lf: { lo: 8, hi: 32, label: "LF", long: "LF" },
+  slow: { lo: 32, hi: 64, label: "Slow", long: "Slow trends" },
+  mid: { lo: 4, hi: 30, label: "Middle 4–30 s", long: "Middle band" },
+  narrow: { lo: 4, hi: 10, label: "4–10 s", long: "Narrow band" }
+};
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+const css = name => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+function quantile(arr, q) { const a = Float64Array.from(arr).sort(); if (!a.length) return NaN; const i = (a.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo]) * (i - lo); }
+
+// ---------- wavelet ----------
+const KERN = SCALES.map(s => {
+  const K = Math.ceil(3 * s / DT), re = new Float64Array(2 * K + 1), im = new Float64Array(2 * K + 1);
+  const norm = Math.pow(Math.PI, -0.25) * Math.sqrt(DT / s);
+  for (let k = -K; k <= K; k++) { const t = k * DT, g = norm * Math.exp(-t * t / (2 * s * s)); re[k + K] = g * Math.cos(W0 * t / s); im[k + K] = g * Math.sin(W0 * t / s); }
+  return { K, re, im };
+});
+function cwt(x) {
+  if (x._w) return x._w;
+  const N = x.length; let mean = 0; for (let i = 0; i < N; i++) mean += x[i]; mean /= N;
+  const xc = new Float64Array(N); for (let i = 0; i < N; i++) xc[i] = x[i] - mean;
+  const out = [];
+  for (let j = 0; j < M; j++) {
+    const { K, re, im } = KERN[j], wr = new Float64Array(N), wi = new Float64Array(N);
+    for (let b = 0; b < N; b++) {
+      let sr = 0, si = 0; const k0 = Math.max(-K, -b), k1 = Math.min(K, N - 1 - b);
+      for (let k = k0; k <= k1; k++) { const v = xc[b + k]; sr += v * re[k + K]; si -= v * im[k + K]; }
+      wr[b] = sr; wi[b] = si;
+    }
+    out.push({ re: wr, im: wi });
+  }
+  x._w = out; return out;
+}
+function boxsmooth(a, L) {
+  const N = a.length, h = Math.floor(L / 2), P = new Float64Array(N + 1), o = new Float64Array(N);
+  for (let i = 0; i < N; i++) P[i + 1] = P[i] + a[i];
+  for (let i = 0; i < N; i++) { const lo = Math.max(0, i - h), hi = Math.min(N, i + h + 1); o[i] = (P[hi] - P[lo]) / (hi - lo); }
+  return o;
+}
+function pairStats(xa, xb) {
+  const A = cwt(xa), B = cwt(xb), N = xa.length;
+  const lpow = [], scr = [], sci = [], spa = [], spb = [];
+  for (let j = 0; j < M; j++) {
+    const cr = new Float64Array(N), ci = new Float64Array(N), pa = new Float64Array(N), pb = new Float64Array(N), lp = new Float64Array(N);
+    const ar = A[j].re, ai = A[j].im, br = B[j].re, bi = B[j].im;
+    for (let t = 0; t < N; t++) {
+      cr[t] = ar[t] * br[t] + ai[t] * bi[t]; ci[t] = ai[t] * br[t] - ar[t] * bi[t];
+      pa[t] = ar[t] * ar[t] + ai[t] * ai[t]; pb[t] = br[t] * br[t] + bi[t] * bi[t];
+      lp[t] = Math.log(Math.sqrt(pa[t] * pb[t]) / SCALES[j] + 1e-12);
+    }
+    const L = Math.max(1, Math.round(3 * SCALES[j] / DT));
+    lpow.push(lp); scr.push(boxsmooth(cr, L)); sci.push(boxsmooth(ci, L)); spa.push(boxsmooth(pa, L)); spb.push(boxsmooth(pb, L));
+  }
+  const coh = [], phase = [];
+  for (let j = 0; j < M; j++) {
+    const lo = Math.max(0, j - 2), hi = Math.min(M - 1, j + 2), n = hi - lo + 1;
+    const c = new Float64Array(N), p = new Float64Array(N);
+    for (let t = 0; t < N; t++) {
+      let r = 0, i = 0, a = 0, b = 0;
+      for (let k = lo; k <= hi; k++) { r += scr[k][t]; i += sci[k][t]; a += spa[k][t]; b += spb[k][t]; }
+      r /= n; i /= n; a /= n; b /= n;
+      c[t] = Math.min(1, (r * r + i * i) / (a * b + 1e-12)); p[t] = Math.atan2(i, r);
+    }
+    coh.push(c); phase.push(p);
+  }
+  return { lpow, coh, phase, N, T: N * DT };
+}
+const inCone = (t, j, T) => t >= EDGE[j] && t <= T - EDGE[j];
+
+// combine several maps: "avg" or "max"
+function combine(mats, how) {
+  const N = mats[0][0].length, out = [];
+  for (let j = 0; j < M; j++) {
+    const r = new Float64Array(N);
+    for (let t = 0; t < N; t++) { let v = how === "max" ? -Infinity : 0; for (const m of mats) v = how === "max" ? Math.max(v, m[j][t]) : v + m[j][t]; r[t] = how === "max" ? v : v / mats.length; }
+    out.push(r);
+  }
+  return out;
+}
+// power relative to chance: z of log power against pseudo-pairs, per period
+function powerZ(lpow, ref) { return lpow.map((row, j) => row.map(v => (v - ref.mu[j]) / ref.sd[j])); }
+function powerRef(pseudoStats) {
+  const T = pseudoStats[0].T, mu = [], sd = [];
+  for (let j = 0; j < M; j++) {
+    const vals = [];
+    for (const s of pseudoStats) for (let t = 0; t < s.N; t++) if (inCone(t * DT, j, T)) vals.push(s.lpow[j][t]);
+    const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+    mu.push(m); sd.push(Math.sqrt(vals.reduce((a, b) => a + (b - m) * (b - m), 0) / vals.length) || 1);
+  }
+  return { mu, sd };
+}
+function rowThresholds(pseudoMats, T) {
+  const thr = [];
+  for (let j = 0; j < M; j++) { const v = []; for (const m of pseudoMats) for (let t = 0; t < m[j].length; t++) if (inCone(t * DT, j, T)) v.push(m[j][t]); thr.push(quantile(v, 0.95)); }
+  return thr;
+}
+function bandSeries(mat, band) {
+  const rows = []; for (let j = 0; j < M; j++) if (PERIODS[j] >= band.lo && PERIODS[j] <= band.hi) rows.push(j);
+  const N = mat[0].length, s = new Float64Array(N);
+  for (let t = 0; t < N; t++) { let v = 0; for (const j of rows) v += mat[j][t]; s[t] = v / rows.length; }
+  return s;
+}
+const bandEdge = band => Math.SQRT2 * band.hi * FOURIER;
+function seriesThreshold(pseudoMats, band, T) {
+  const e = bandEdge(band), v = [];
+  for (const m of pseudoMats) { const s = bandSeries(m, band); for (let t = 0; t < s.length; t++) { const tt = t * DT; if (tt >= e && tt <= T - e) v.push(s[t]); } }
+  return quantile(v, 0.95);
+}
+function metrics(series, thr, band, T, minDur = 8) {
+  const e = bandEdge(band), idx = [];
+  for (let t = 0; t < series.length; t++) { const tt = t * DT; if (tt >= e && tt <= T - e) idx.push(t); }
+  if (idx.length < 10) return null;
+  let m = 0; for (const t of idx) m += series[t]; m /= idx.length;
+  let v = 0; for (const t of idx) v += (series[t] - m) ** 2; const sd = Math.sqrt(v / idx.length);
+  let above = 0, runs = [], run = 0, at = [], start = 0;
+  for (const t of idx) { if (series[t] > thr) { if (run === 0) start = t; above++; run++; } else { if (run * DT >= minDur) { runs.push(run * DT); at.push({ from: start * DT, to: (start + run) * DT }); } run = 0; } }
+  if (run * DT >= minDur) { runs.push(run * DT); at.push({ from: start * DT, to: (start + run) * DT }); }
+  const minutes = idx.length * DT / 60;
+  return { mean: m, sd, pct: 100 * above / idx.length, entries: runs.length / minutes, dur: runs.length ? runs.reduce((a, b) => a + b, 0) / runs.length : 0, episodes: runs, runsAt: at, edge: e };
+}
+
+// ---------- signal simulation ----------
+function respKernel(tau) { const L = Math.ceil(6 * tau / DT) + 1, k = new Float64Array(L); for (let i = 0; i < L; i++) { const t = i * DT; k[i] = (t / tau) * Math.exp(1 - t / tau); } return k; }
+function addResp(x, times, amps, tau, lags) {
+  const k = respKernel(tau), N = x.length;
+  times.forEach((tm, i) => { const i0 = Math.round((tm + (lags ? lags[i] : 0)) / DT); for (let m = 0; m < k.length; m++) { const ii = i0 + m; if (ii >= 0 && ii < N) x[ii] += amps[i] * k[m]; } });
+}
+function poisson(r, rate, from, to) { const out = []; if (rate <= 0) return out; let t = from; for (;;) { t += -Math.log(1 - r()) / rate; if (t > to) break; out.push(t); } return out; }
+const inIv = (t, iv) => iv.some(e => t >= e.from && t <= e.to);
+const signs = (r, n, a) => Array.from({ length: n }, () => (r() < 0.5 ? -1 : 1) * a);
+function child(r, N, o) {
+  const base = o.base ?? 100, breath = o.breath ?? 2.6, x = new Float64Array(N);
+  let ph = o.breathPhase ?? r() * 2 * Math.PI; const wob = r() * 2 * Math.PI, slowP = 150 + r() * 150, slowPh = r() * 2 * Math.PI;
+  for (let i = 0; i < N; i++) {
+    const P = breath * (1 + 0.05 * Math.sin(2 * Math.PI * i * DT / 37 + wob)); ph += 2 * Math.PI * DT / P;
+    x[i] = base + 2.5 * Math.sin(ph) + 2 * Math.sin(2 * Math.PI * i * DT / slowP + slowPh) + 0.4 * gauss(r);
+  }
+  return x;
+}
+function ownEvents(r, x, rate, amp, T, exclude = [], tau = 2.5) { const ev = poisson(r, rate, 0, T).filter(t => !inIv(t, exclude)); addResp(x, ev, signs(r, ev.length, amp), tau); }
+function sharedEvents(r, xs, times, amp, tau = 2.5) {
+  const a = signs(r, times.length, amp);
+  xs.forEach((x, k) => addResp(x, times, a.map(v => v * (k === 0 ? 1 : 0.75 + 0.35 * r())), tau, times.map(() => (k === 0 ? 0 : r() * 0.8))));
+}
+function pseudoChildren(seed, n, T, rate = 0.25) {
+  const r = mulberry32(seed), N = Math.round(T / DT), out = [];
+  for (let k = 0; k < n; k++) { const x = child(r, N, { base: 100 + 8 * r(), breath: 2.4 + 0.6 * r() }); ownEvents(r, x, rate, 3, T); out.push(x); }
+  return out;
+}
+
+// ---------- drawing ----------
+const VIR = [[68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],[31,158,137],[53,183,121],[109,205,89],[180,222,44],[253,231,37]];
+function viridis(v) { v = Math.max(0, Math.min(1, v)) * (VIR.length - 1); const i = Math.min(VIR.length - 2, Math.floor(v)), f = v - i, a = VIR[i], b = VIR[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+function prep(canvas, h) {
+  const dpr = window.devicePixelRatio || 1, w = Math.max(240, canvas.parentElement.clientWidth);
+  canvas.style.height = h + "px"; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+function margins(o) { return { l: o.compact ? 34 : 50, r: o.brackets ? 112 : (o.compact ? 8 : 14), t: 6, b: o.noX ? 6 : (o.compact ? 20 : 30) }; }
+function frame(o, w, h) { const m = margins(o); return { m, pw: w - m.l - m.r, ph: h - m.t - m.b }; }
+const yOfP = (P, f) => { const jf = Math.log(P / PMIN) / Math.log(PMAX / PMIN) * (M - 1); return f.m.t + (M - 1 - jf + 0.5) / M * f.ph; };
+const xOfT = (t, f, T) => f.m.l + (t / T) * f.pw;
+function xAxis(ctx, f, T, o) {
+  if (o.noX) return;
+  ctx.fillStyle = css("muted"); ctx.strokeStyle = css("line"); ctx.font = "11px " + css("font-mono"); ctx.textAlign = "center"; ctx.textBaseline = "top";
+  const step = T <= 70 ? 10 : (T <= 260 ? 40 : 50);
+  for (let t = 0; t <= T + 0.01; t += step) { const x = xOfT(t, f, T); ctx.beginPath(); ctx.moveTo(x, f.m.t + f.ph); ctx.lineTo(x, f.m.t + f.ph + 4); ctx.stroke(); ctx.fillText(String(t), x, f.m.t + f.ph + 5); }
+  if (!o.compact) { ctx.font = "12px " + css("font-body"); ctx.fillText("Time in task (s)", f.m.l + f.pw / 2, f.m.t + f.ph + 17); }
+}
+function drawMap(canvas, mat, T, o) {
+  const { ctx, w, h } = prep(canvas, o.height || 300), f = frame(o, w, h), N = mat[0].length;
+  const off = document.createElement("canvas"); off.width = N; off.height = M; const octx = off.getContext("2d"), img = octx.createImageData(N, M);
+  for (let j = 0; j < M; j++) { const r = M - 1 - j; for (let t = 0; t < N; t++) { const c = viridis(o.norm(mat[j][t])), k = (r * N + t) * 4; img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255; } }
+  octx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, f.m.l, f.m.t, f.pw, f.ph);
+  // significance outline
+  if (o.thr) {
+    ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = 1.1; ctx.beginPath();
+    const cw = f.pw / N, chh = f.ph / M, above = (j, t) => mat[j][t] > o.thr[j] && inCone(t * DT, j, T);
+    for (let j = 0; j < M; j++) { const r = M - 1 - j, y0 = f.m.t + r * chh; for (let t = 0; t < N; t++) { const a = above(j, t), x0 = f.m.l + t * cw;
+      if (t < N - 1 && a !== above(j, t + 1)) { ctx.moveTo(x0 + cw, y0); ctx.lineTo(x0 + cw, y0 + chh); }
+      if (j < M - 1 && a !== above(j + 1, t)) { ctx.moveTo(x0, y0); ctx.lineTo(x0 + cw, y0); } } }
+    ctx.stroke();
+  }
+  // phase arrows
+  if (o.phase && o.thr) {
+    ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = 1.3;
+    const stepT = Math.max(1, Math.round((T / 28) / DT));
+    for (let j = 2; j < M; j += 4) for (let t = Math.floor(stepT / 2); t < N; t += stepT) {
+      if (!(mat[j][t] > o.thr[j] && inCone(t * DT, j, T))) continue;
+      const x = xOfT(t * DT, f, T), y = yOfP(PERIODS[j], f), a = -o.phase[j][t], L = 7;
+      const x1 = x + L * Math.cos(a), y1 = y + L * Math.sin(a), x0 = x - L * Math.cos(a), y0 = y - L * Math.sin(a);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - 4 * Math.cos(a - 0.5), y1 - 4 * Math.sin(a - 0.5)); ctx.lineTo(x1 - 4 * Math.cos(a + 0.5), y1 - 4 * Math.sin(a + 0.5)); ctx.closePath(); ctx.fill();
+    }
+  }
+  // cone of influence
+  ctx.fillStyle = css("cone");
+  for (const side of [0, 1]) {
+    ctx.beginPath(); const bx = side ? f.m.l + f.pw : f.m.l;
+    ctx.moveTo(bx, f.m.t + f.ph);
+    for (let j = 0; j < M; j++) { const e = Math.min(EDGE[j], T / 2), x = side ? xOfT(T - e, f, T) : xOfT(e, f, T); ctx.lineTo(x, j === 0 ? f.m.t + f.ph : (j === M - 1 ? f.m.t : yOfP(PERIODS[j], f))); }
+    ctx.lineTo(bx, f.m.t); ctx.closePath(); ctx.fill();
+  }
+  // selected band
+  if (o.band) {
+    const y0 = yOfP(o.band.hi, f), y1 = yOfP(o.band.lo, f);
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.3; ctx.strokeRect(f.m.l + 1, y0, f.pw - 2, y1 - y0); ctx.setLineDash([]);
+  }
+  // y axis
+  ctx.fillStyle = css("muted"); ctx.strokeStyle = css("line"); ctx.font = "11px " + css("font-mono"); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (const P of [2, 4, 8, 16, 32, 64]) { const y = yOfP(P, f); ctx.beginPath(); ctx.moveTo(f.m.l - 4, y); ctx.lineTo(f.m.l, y); ctx.stroke(); ctx.fillText(String(P), f.m.l - 6, y); }
+  if (!o.compact) { ctx.save(); ctx.translate(12, f.m.t + f.ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.font = "12px " + css("font-body"); ctx.fillText("Period (s)", 0, 0); ctx.restore(); }
+  xAxis(ctx, f, T, o);
+  // band brackets
+  if (o.brackets) {
+    const cols = [["breath"], ["hf", "lf", "slow"], ["mid"]];
+    cols.forEach((keys, ci) => keys.forEach(k => {
+      const b = BANDS[k], x = f.m.l + f.pw + 10 + ci * 34, y0 = yOfP(b.hi, f) + 2, y1 = yOfP(b.lo, f) - 2;
+      ctx.strokeStyle = css("fg"); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - 4, y0); ctx.lineTo(x, y0); ctx.lineTo(x, y1); ctx.lineTo(x - 4, y1); ctx.stroke();
+      ctx.save(); ctx.translate(x + 11, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = css("fg"); ctx.font = "11px " + css("font-body"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(b.label, 0, 0); ctx.restore();
+    }));
+  }
+  // numbered annotations
+  (o.notes || []).forEach(n => {
+    const x = n.x !== undefined ? n.x(f) : xOfT(n.t, f, T), y = n.y !== undefined ? n.y(f) : yOfP(n.p, f);
+    ctx.fillStyle = css("accent"); ctx.strokeStyle = css("surface"); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 10, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = css("surface"); ctx.font = "600 11px " + css("font-mono"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(n.n), x, y + 0.5);
+  });
+  if (o.overlay) o.overlay(ctx, f);
+  canvas._frame = { f, T, N };
+}
+function drawLines(canvas, T, o) {
+  const { ctx, w, h } = prep(canvas, o.height || 110), f = frame(o, w, h);
+  let lo = o.ylim ? o.ylim[0] : Infinity, hi = o.ylim ? o.ylim[1] : -Infinity;
+  if (!o.ylim) for (const s of o.series) for (const v of (s.y || s.steps)) { if (!isFinite(v)) continue; if (v < lo) lo = v; if (v > hi) hi = v; }
+  const pad = (hi - lo) * 0.06 || 1; if (!o.ylim) { lo -= pad; hi += pad; }
+  const Y = v => f.m.t + (1 - (v - lo) / (hi - lo)) * f.ph;
+  (o.shade || []).forEach(s => { ctx.fillStyle = s.color; ctx.fillRect(xOfT(s.from, f, T), f.m.t, xOfT(s.to, f, T) - xOfT(s.from, f, T), f.ph); });
+  if (o.edge) { ctx.fillStyle = css("cone"); ctx.fillRect(f.m.l, f.m.t, xOfT(o.edge, f, T) - f.m.l, f.ph); ctx.fillRect(xOfT(T - o.edge, f, T), f.m.t, f.m.l + f.pw - xOfT(T - o.edge, f, T), f.ph); }
+  ctx.strokeStyle = css("line"); ctx.lineWidth = 1; ctx.strokeRect(f.m.l + 0.5, f.m.t + 0.5, f.pw - 1, f.ph - 1);
+  if (o.hline !== undefined && isFinite(o.hline)) { ctx.setLineDash([5, 4]); ctx.strokeStyle = css("fg"); ctx.beginPath(); ctx.moveTo(f.m.l, Y(o.hline)); ctx.lineTo(f.m.l + f.pw, Y(o.hline)); ctx.stroke(); ctx.setLineDash([]);
+    if (o.hlabel) { ctx.fillStyle = css("fg"); ctx.font = "11px " + css("font-body"); ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(o.hlabel, f.m.l + f.pw - 4, Y(o.hline) - 2); } }
+  for (const s of o.series) {
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 1.4; ctx.beginPath();
+    if (s.steps) { s.steps.forEach((v, i) => { const x0 = xOfT(i * s.block, f, T), x1 = xOfT(Math.min(T, (i + 1) * s.block), f, T); if (i === 0) ctx.moveTo(x0, Y(v)); else ctx.lineTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); }); }
+    else s.y.forEach((v, i) => { const x = xOfT(i * DT, f, T); if (i === 0) ctx.moveTo(x, Y(v)); else ctx.lineTo(x, Y(v)); });
+    ctx.stroke();
+  }
+  ctx.fillStyle = css("muted"); ctx.font = "11px " + css("font-mono"); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  const ticks = o.yticks || [lo + (hi - lo) * 0.15, lo + (hi - lo) * 0.85].map(v => Math.round(v));
+  ticks.forEach(v => ctx.fillText(String(v), f.m.l - 6, Y(v)));
+  if (o.ylabel && !o.compact) { ctx.save(); ctx.translate(12, f.m.t + f.ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.font = "12px " + css("font-body"); ctx.fillText(o.ylabel, 0, 0); ctx.restore(); }
+  xAxis(ctx, f, T, o);
+  if (o.overlay) o.overlay(ctx, f, Y);
+  if (o.notes) o.notes.forEach(n => { const x = n.x(f), y = n.y(f); ctx.fillStyle = css("accent"); ctx.strokeStyle = css("surface"); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 10, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.fillStyle = css("surface"); ctx.font = "600 11px " + css("font-mono"); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(n.n), x, y + 0.5); });
+}
+function drawStrip(canvas, T, beh, o) {
+  const { ctx, w, h } = prep(canvas, o.height || 34), f = frame({ ...o, noX: true }, w, h);
+  ctx.strokeStyle = css("line"); ctx.strokeRect(f.m.l + 0.5, f.m.t + 0.5, f.pw - 1, f.ph - 1);
+  (beh.episodes || []).forEach(e => { const col = e.partner === undefined ? css("accent") : css("p" + (e.partner + 1)); ctx.fillStyle = col; ctx.globalAlpha = 0.28; ctx.fillRect(xOfT(e.from, f, T), f.m.t + 3, xOfT(e.to, f, T) - xOfT(e.from, f, T), f.ph - 6); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillRect(xOfT(e.from, f, T), f.m.t + f.ph - 6, xOfT(e.to, f, T) - xOfT(e.from, f, T), 3); });
+  (beh.glances || []).forEach(g => { ctx.strokeStyle = g.partner === undefined ? css("muted") : css("p" + (g.partner + 1)); ctx.lineWidth = 1.5; const x = xOfT(g.t, f, T); ctx.beginPath(); ctx.moveTo(x, f.m.t + f.ph * 0.35); ctx.lineTo(x, f.m.t + f.ph * 0.7); ctx.stroke(); });
+  (beh.events || []).forEach(t => { ctx.strokeStyle = css("fg"); ctx.lineWidth = 2; const x = xOfT(t, f, T); ctx.beginPath(); ctx.moveTo(x, f.m.t + 2); ctx.lineTo(x, f.m.t + f.ph - 2); ctx.stroke(); });
+  (beh.moves || []).forEach(t => { ctx.strokeStyle = css("move"); ctx.lineWidth = 3; const x = xOfT(t, f, T); ctx.beginPath(); ctx.moveTo(x, f.m.t + 2); ctx.lineTo(x, f.m.t + f.ph - 2); ctx.stroke(); });
+  ctx.fillStyle = css("muted"); ctx.font = "11px " + css("font-body"); ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(o.label || "", f.m.l - 6, f.m.t + f.ph / 2);
+}
+function hover(canvas, tip, getInfo) {
+  const box = canvas.parentElement;
+  canvas.addEventListener("mousemove", ev => {
+    const fr = canvas._frame; if (!fr) return;
+    const rect = canvas.getBoundingClientRect(), x = ev.clientX - rect.left, y = ev.clientY - rect.top, { f, T, N } = fr;
+    if (x < f.m.l || x > f.m.l + f.pw || y < f.m.t || y > f.m.t + f.ph) { tip.hidden = true; return; }
+    const t = Math.min(N - 1, Math.max(0, Math.floor((x - f.m.l) / f.pw * N))), r = Math.min(M - 1, Math.max(0, Math.floor((y - f.m.t) / f.ph * M))), j = M - 1 - r;
+    tip.innerHTML = getInfo(t, j); tip.hidden = false;
+    const tw = tip.offsetWidth; let lx = x + 14; if (lx + tw > box.clientWidth) lx = x - tw - 14;
+    tip.style.left = Math.max(0, lx) + "px"; tip.style.top = Math.max(0, y - 10) + "px";
+  });
+  canvas.addEventListener("mouseleave", () => { tip.hidden = true; });
+}
+function bandsOf(P) { return ["breath", "hf", "lf", "slow", "mid"].filter(k => P >= BANDS[k].lo && P <= BANDS[k].hi).map(k => BANDS[k].long).join(", ") || "—"; }
+function phaseText(ph) { const d = ph * 180 / Math.PI; if (Math.abs(d) < 30) return "in step"; if (Math.abs(d) > 150) return "opposite"; return d > 0 ? "A ahead" : "B ahead"; }
+function seg(id, options, initial, onChange) {
+  const el = document.getElementById(id); el.innerHTML = "";
+  options.forEach(opt => { const b = document.createElement("button"); b.type = "button"; b.textContent = opt.label; b.setAttribute("aria-pressed", String(opt.value === initial));
+    b.addEventListener("click", () => { [...el.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); onChange(opt.value); }); el.appendChild(b); });
+}
+function metricCards(id, mt) {
+  const el = document.getElementById(id);
+  if (!mt) { el.innerHTML = '<div class="casecap">Too little data inside the reliable area for this band.</div>'; return; }
+  const items = [["Mean", mt.mean.toFixed(2)], ["Above chance", Math.round(mt.pct) + " %"], ["Entries / min", mt.entries.toFixed(1)], ["Mean episode", mt.episodes.length ? Math.round(mt.dur) + " s" : "—"], ["SD (variance)", mt.sd.toFixed(2)]];
+  el.innerHTML = items.map(([k, v]) => `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+}
+const normCoh = v => v;
+function rankNorm(mat, T) {
+  const v = []; for (let j = 0; j < M; j++) for (let t = 0; t < mat[j].length; t++) if (inCone(t * DT, j, T)) v.push(mat[j][t]);
+  const s = Float64Array.from(v).sort(), n = s.length;
+  return x => { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (s[m] < x) lo = m + 1; else hi = m; } return lo / n; };
+}
+const normZ = v => (Math.max(-2, Math.min(3, v)) + 2) / 5;
+const redraws = [];
+function register(fn) { redraws.push(fn); fn(); }
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => redraws.forEach(fn => fn()), 120); });
+const themeQ = window.matchMedia("(prefers-color-scheme: dark)");
+const rerun = () => redraws.forEach(fn => fn());
+if (themeQ.addEventListener) themeQ.addEventListener("change", rerun);
+new MutationObserver(rerun).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+const later = fn => new Promise(res => setTimeout(() => { fn(); res(); }, 0));
+
+function pairScenario(seed, T, spec) {
+  const N = T / DT, r = mulberry32(seed), a = child(r, N, { base: 100, breath: spec.sameBreath ? 2.6 : 2.5, breathPhase: spec.sameBreath ? 0.3 : undefined }), b = child(r, N, { base: 106, breath: spec.sameBreath ? 2.6 : 2.9, breathPhase: spec.sameBreath ? 0.3 : undefined });
+  const ep = spec.episodes || [];
+  const own = spec.own ?? 0.3;
+  ownEvents(r, a, own, 3, T, spec.ownOnlyOutside ? ep : []); ownEvents(r, b, own, 3, T, spec.ownOnlyOutside ? ep : []);
+  ep.forEach(e => { sharedEvents(r, [a, b], poisson(r, spec.shared ?? 0.3, e.from, e.to), 3); if (spec.ownInside) { ownEvents(r, a, spec.ownInside, 3, T, [{ from: 0, to: e.from }, { from: e.to, to: T }]); ownEvents(r, b, spec.ownInside, 3, T, [{ from: 0, to: e.from }, { from: e.to, to: T }]); } });
+  const gl = poisson(r, spec.glances || 0, 0, T).filter(t => !inIv(t, ep)); gl.forEach(t => sharedEvents(r, [a, b], [t], 1.6, 2));
+  return { a, b, st: pairStats(a, b), beh: { episodes: ep, glances: gl.map(t => ({ t })) } };
+}
+function episodesEvery(T, len, gap, start = 10) { const out = []; for (let t = start; t + len <= T - 5; t += len + gap) out.push({ from: t, to: t + len }); return out; }
+
+// ---------- playground ----------
+const BAND = { lo: 4, hi: 30, label: "4–30 s", long: "4–30 s" };
+function metricCardsPlain(id, mt) {
+  const el = document.getElementById(id);
+  if (!mt) { el.innerHTML = '<div class="casecap">Too little data to count.</div>'; return; }
+  const items = [
+    ["Average synchrony", mt.mean.toFixed(2), "0 = never in step, 1 = always in step"],
+    ["Time above chance", Math.round(mt.pct) + " %", "share of the task where the line beats chance"],
+    ["Sync episodes / min", mt.entries.toFixed(1), "how often they move into sync (≥ 8 s)"],
+    ["Average episode", mt.episodes.length ? Math.round(mt.dur) + " s" : "–", "how long a sync episode lasts"]
+  ];
+  el.innerHTML = items.map(([k, v, d]) => `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+}
+function sectionPlayground() {
+  const T = 240; let seed = 900, D = null;
+  const pseudo = pseudoChildren(4242, 4, T, 0.3);
+  const ids = ["pg-ep", "pg-gap", "pg-str", "pg-gl"], el = id => document.getElementById(id);
+  const labels = () => { el("pg-ep-v").textContent = el("pg-ep").value + " s"; el("pg-gap-v").textContent = el("pg-gap").value + " s"; el("pg-str-v").textContent = el("pg-str").value + " %"; el("pg-gl-v").textContent = el("pg-gl").value; };
+  const compute = () => {
+    const len = +el("pg-ep").value, gap = +el("pg-gap").value, s = +el("pg-str").value / 100, gl = +el("pg-gl").value / 60, same = el("pg-breath").checked;
+    const d = pairScenario(seed, T, { own: 0.3, ownOnlyOutside: true, ownInside: 0.3 * (1 - s) + 1e-9, episodes: episodesEvery(T, len, gap, 10), shared: 0.32 * s + 1e-9, glances: gl, sameBreath: same });
+    const ps = pseudo.map(p => pairStats(d.a, p));
+    D = { d, pc: ps.map(x => x.coh) };
+    D.thr = rowThresholds(D.pc, T);
+  };
+  const draw = () => {
+    if (!D) return; const mat = D.d.st.coh;
+    drawStrip(el("pg-strip"), T, D.d.beh, { height: 30, label: "" });
+    drawLines(el("pg-hr"), T, { height: 140, series: [{ y: D.d.a, color: css("child-a"), width: 1.2 }, { y: D.d.b, color: css("child-b"), width: 1.2 }], ylabel: "beats / min", shade: D.d.beh.episodes.map(e => ({ from: e.from, to: e.to, color: css("accent-soft") })) });
+    drawMap(el("pg-map"), mat, T, { height: 280, norm: v => v, band: BAND, thr: D.thr, phase: null });
+    const s = bandSeries(mat, BAND), thr = seriesThreshold(D.pc, BAND, T), mt = metrics(s, thr, BAND, T);
+    drawLines(el("pg-series"), T, { height: 130, series: [{ y: s, color: css("accent"), width: 1.8 }], hline: thr, hlabel: "chance", edge: bandEdge(BAND), ylabel: "synchrony", ylim: [0, 1], yticks: [0, 1], shade: D.d.beh.episodes.map(e => ({ from: e.from, to: e.to, color: css("accent-soft") })) });
+    metricCardsPlain("pg-metrics", mt);
+  };
+  let pending;
+  const update = () => { labels(); el("pg-status").textContent = "Computing…"; clearTimeout(pending); pending = setTimeout(() => { compute(); draw(); el("pg-status").textContent = ""; }, 60); };
+  ids.forEach(id => el(id).addEventListener("input", update)); el("pg-breath").addEventListener("change", update);
+  el("pg-seed").addEventListener("click", () => { seed += 1; update(); });
+  hover(el("pg-map"), el("pg-tip"), (t, j) => `${(t * DT).toFixed(0)} s into the task<br>rhythm of ${PERIODS[j].toFixed(1)} s<br>synchrony: ${D.d.st.coh[j][t].toFixed(2)}`);
+  labels(); compute(); register(draw);
+}
+later(sectionPlayground);
+})();
+</script>

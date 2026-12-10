@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import blocks, resources %}
+{% block title %}{{ m.title }} · {{ site.name }}{% endblock %}
+{% block description %}{{ m.summary or site.description }}{% endblock %}
+{% block content %}
+<article class="detail">
+  <p class="back"><a href="/measures/">All measures</a></p>
+  <h1>{{ m.title }}</h1>
+  {% if m.versions %}<p class="meta">{{ m.versions }}</p>{% endif %}
+  {% if m.summary %}<p class="lede">{{ m.summary | md_inline | safe }}</p>{% endif %}
+  {% if m.links %}<aside class="resources-box" aria-label="Resources"><h2>Resources</h2>{{ resources(m.links) }}</aside>{% endif %}
+  {{ blocks(m.blocks) }}
+  {% if m.body %}<div class="block prose">{{ m.body | md | safe }}</div>{% endif %}
+</article>
+{% endblock %}
